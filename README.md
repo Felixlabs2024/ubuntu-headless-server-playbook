@@ -1,6 +1,10 @@
 # ⚠️ 本项目由智能体开发，推荐使用智能体浏览分析使用该代码库
 # ⚠️ This project was developed by an AI agent. It is recommended to use an AI agent to browse, analyze and work with this repository.
 
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
 ---
 
 # Ubuntu Headless Server Playbook
