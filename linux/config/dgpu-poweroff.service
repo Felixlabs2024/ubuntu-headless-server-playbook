@@ -1,0 +1,18 @@
+[Unit]
+Description=Remove dGPU from PCI bus - headless low-power server
+After=multi-user.target tlp.service
+
+# Why: a driverless PCI device never runtime-suspends (power/runtime_usage stays 1),
+# so "echo auto > power/control" alone does nothing. Removing the device from the
+# PCI bus lets ACPI cut the whole power rail. Restoring is easy:
+#   systemctl disable --now dgpu-poweroff && echo 1 | sudo tee /sys/bus/pci/rescan
+
+[Service]
+Type=oneshot
+# Addresses below are examples (01:00.0 = dGPU, 01:00.1 = its HDMI audio).
+# Find yours with:  lspci -D | grep -E 'NVIDIA.*[0-9a-f]{4}:[0-9a-f]{2}\.[0-9a-f]'
+ExecStart=/bin/sh -c 'for d in 0000:01:00.1 0000:01:00.0; do if [ -e /sys/bus/pci/devices/$d ]; then echo 1 > /sys/bus/pci/devices/$d/remove; fi; done'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Turn off panel backlight (headless)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for b in /sys/class/backlight/*/brightness; do echo 0 > "$b"; done'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

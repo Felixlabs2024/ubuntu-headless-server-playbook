@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep WiFi power save OFF after powertop auto-tune
+After=powertop.service tlp.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/iw dev wlo1 set power_save off
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

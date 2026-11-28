@@ -1,0 +1,18 @@
+# netplan WiFi template - copy to /etc/netplan/60-wifi.yaml and fill in.
+#   sudo cp 60-wifi.yaml.example /etc/netplan/60-wifi.yaml && sudo nano /etc/netplan/60-wifi.yaml
+#   sudo chmod 600 /etc/netplan/60-wifi.yaml     # contains a plaintext password
+#   sudo netplan apply
+#
+# Notes:
+#   - wlo1: replace with your actual wireless interface name (ip link)
+#   - optional:true is CRITICAL for headless: boot does not wait for WiFi
+#   - wired config stays untouched; both interfaces coexist as fallbacks
+network:
+  version: 2
+  wifis:
+    wlo1:
+      dhcp4: true
+      optional: true
+      access-points:
+        "<YOUR_SSID>":
+          password: "<YOUR_WIFI_PASSWORD>"
