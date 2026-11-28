@@ -1,0 +1,39 @@
+# fail2ban SSH jail - copy to /etc/fail2ban/jail.d/sshd-local.conf and fill in.
+#   sudo apt install -y fail2ban
+#   sudo mkdir -p /etc/fail2ban/jail.d
+#   sudo cp sshd-local.conf.example /etc/fail2ban/jail.d/sshd-local.conf
+#   sudo nano /etc/fail2ban/jail.d/sshd-local.conf      # replace <YOUR_LAN_CIDR>
+#   sudo fail2ban-client -t && sudo systemctl enable --now fail2ban
+#
+# Why not just PasswordAuthentication no?
+#   On a remotely maintained box, key-only auth is one broken key (bad perms,
+#   empty agent, new laptop) away from a total lockout. Rate limiting gives the
+#   same brute-force resistance while leaving the fallback intact.
+#
+# Escalation: first ban 30 min, then 1 h, 2 h, 4 h ... capped at 1 year.
+# Requires fail2ban >= 0.11 for bantime.increment (1.0.2 ships with 24.04).
+#
+# <YOUR_LAN_CIDR> MUST be your own LAN, e.g. 192.168.1.0/24. Get it wrong and
+# three typos lock you out of your own server for half an hour.
+#
+# Verify (all three matter):
+#   sudo fail2ban-client status sshd          # jail active, counters alive
+#   sudo fail2ban-client get sshd ignoreip    # whitelist as intended
+#   sudo fail2ban-client set sshd banip 203.0.113.9   # action really lands
+#   sudo nft list ruleset | grep 203.0.113.9          # -> elements = { ... }
+#   sudo fail2ban-client set sshd unbanip 203.0.113.9
+#
+# Note: the systemd backend rebuilds each line as "ts host prog[pid]: msg"
+# before matching, so a bare journal message will NOT match in fail2ban-regex
+# tests - include the prefix.
+[DEFAULT]
+maxretry = 3
+findtime = 10m
+bantime  = 30m
+bantime.increment = true
+bantime.factor    = 2
+bantime.maxtime   = 8760h
+ignoreip = 127.0.0.1/8 ::1 <YOUR_LAN_CIDR>
+
+[sshd]
+enabled = true

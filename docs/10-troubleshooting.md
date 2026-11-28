@@ -37,10 +37,14 @@
 |---|---|---|
 | 阿里云镜像下载只收到几百字节就断 | 302 跳转到 HTTP CDN 域名被网络环境阻断 | 换 TUNA/USTC（HTTPS 直连 200） |
 | netplan 下误装了 network-manager | tlp 的 Recommends 连带拉入 | purge 并 `apt-mark manual iw` 保护依赖（docs/05） |
+| 机器一切正常，但**每次开机都要两分多** | `systemd-networkd-wait-online` 被 netplan 钉在没插线的网口上，超时 120 秒 | 见 [docs/11](11-healthcheck-optimize.md)：改成 `--any` |
 
 ## 排查命令速查
 
 ```bash
+# 开机耗时与瓶颈定位
+systemd-analyze; systemd-analyze blame | head -10; systemd-analyze critical-chain
+
 # 关机卡住诊断：看上一轮开机的关机日志结尾
 journalctl -b -1 -e --no-pager | tail -50
 

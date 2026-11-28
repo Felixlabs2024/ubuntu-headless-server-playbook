@@ -15,6 +15,8 @@
 
 实测成果：整机待机功耗 **约 3W**，开机零输入（TPM 自动解锁），SSH 免密直达，风扇轻载停转，关机/断电干脆利落。
 
+跑起来之后又补了一轮运行期体检（[docs/11](docs/11-healthcheck-optimize.md)）：定位并消除了开机时那段**隐性 2 分 16 秒等待**（网卡配置问题，机器"能用"但每次开机白等），摘掉 7 个在单机服务器上毫无用处的服务，给 SSH 加上累进封禁——**功能一个没少**。
+
 #### 项目覆盖的完整链路
 
 | 阶段 | 内容 | 文档 | 脚本 |
@@ -29,6 +31,7 @@
 | 8 | 网络配置（有线 + WiFi 双保险） | [docs/08](docs/08-network-wifi.md) | `linux/config/60-wifi.yaml.example` |
 | 9 | 低功耗调优（待机 3W 的全部细节） | [docs/09](docs/09-low-power.md) | `linux/low-power-deploy.sh` |
 | 10 | 踩坑实录与故障排查 | [docs/10](docs/10-troubleshooting.md) | — |
+| 11 | 运行期体检与优化（开机隐性卡顿 2 分 16 秒 → 0 秒超时） | [docs/11](docs/11-healthcheck-optimize.md) | `linux/server-opt.sh` |
 
 #### 快速开始
 
@@ -45,6 +48,7 @@ pwsh windows/make-boot-media.ps1 -DiskNumber 3 -IsoPath "D:\Apps\ubuntu-iso\ubun
 sudo bash linux/post-install.sh        # 5. 换源/升级/扩容
 sudo bash linux/enroll-tpm2.sh         # 7. TPM 自动解锁
 sudo bash linux/low-power-deploy.sh    # 9. 低功耗全家桶
+sudo bash linux/server-opt.sh          # 11. 运行期体检与优化（先 --dry-run 看一眼）
 ```
 
 #### 用 GitHub CLI 维护 / 再部署（全程命令行）
@@ -96,6 +100,8 @@ Starting from a single SD card, this playbook turns an old laptop (Intel 7th-gen
 
 Measured result: **~3 W idle at the wall**, zero-input boot (TPM auto-unlock), passwordless SSH, fan at standstill under light load, and a clean, instant power-off.
 
+Once it was in service, a second pass looked at runtime waste ([docs/11](docs/11-healthcheck-optimize.md)): a **silent 2 min 16 s boot stall** was found and removed (a network-config issue — the box "worked", it just burned two minutes on every boot), seven services that make no sense on a single-purpose server were dropped, and SSH gained escalating bans — **without losing a single feature**.
+
 #### Full pipeline
 
 | Stage | What | Doc | Script |
@@ -110,6 +116,7 @@ Measured result: **~3 W idle at the wall**, zero-input boot (TPM auto-unlock), p
 | 8 | Networking (wired + Wi-Fi redundancy) | [docs/08](docs/08-network-wifi.md) | `linux/config/60-wifi.yaml.example` |
 | 9 | Low-power tuning (every detail behind the 3 W idle) | [docs/09](docs/09-low-power.md) | `linux/low-power-deploy.sh` |
 | 10 | Pitfalls and troubleshooting | [docs/10](docs/10-troubleshooting.md) | — |
+| 11 | Runtime audit & optimization (silent 2 min 16 s boot stall → 0 s timeout) | [docs/11](docs/11-healthcheck-optimize.md) | `linux/server-opt.sh` |
 
 #### Quick start
 
@@ -126,6 +133,7 @@ pwsh windows/make-boot-media.ps1 -DiskNumber 3 -IsoPath "D:\Apps\ubuntu-iso\ubun
 sudo bash linux/post-install.sh        # 5. mirrors / upgrade / LVM extend
 sudo bash linux/enroll-tpm2.sh         # 7. TPM auto-unlock
 sudo bash linux/low-power-deploy.sh    # 9. low-power bundle
+sudo bash linux/server-opt.sh          # 11. runtime audit & optimization (try --dry-run first)
 ```
 
 #### Maintaining and redeploying with GitHub CLI (all from the terminal)
