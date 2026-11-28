@@ -2,18 +2,20 @@
 # ⚠️ This project was developed by an AI agent. It is recommended to use an AI agent to browse, analyze and work with this repository.
 
 <p align="center">
-  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+  <b>语言 / Language</b>：<a href="#简体中文">简体中文</a> · <a href="#english">English</a>
 </p>
 
 ---
 
-# Ubuntu Headless Server Playbook
+## 简体中文
+
+### Ubuntu Headless Server Playbook
 
 从一块 SD 卡开始，把一台旧笔记本（Intel 7th-gen 四核 + NVIDIA 独显 + TPM 2.0）完整改造成**低功耗无头 Ubuntu 服务器**的全场景迁移手册与一键部署脚本。
 
 实测成果：整机待机功耗 **约 3W**，开机零输入（TPM 自动解锁），SSH 免密直达，风扇轻载停转，关机/断电干脆利落。
 
-## 项目覆盖的完整链路
+#### 项目覆盖的完整链路
 
 | 阶段 | 内容 | 文档 | 脚本 |
 |---|---|---|---|
@@ -28,7 +30,7 @@
 | 9 | 低功耗调优（待机 3W 的全部细节） | [docs/09](docs/09-low-power.md) | `linux/low-power-deploy.sh` |
 | 10 | 踩坑实录与故障排查 | [docs/10](docs/10-troubleshooting.md) | — |
 
-## 快速开始
+#### 快速开始
 
 ```bash
 git clone <this-repo>
@@ -45,7 +47,7 @@ sudo bash linux/enroll-tpm2.sh         # 7. TPM 自动解锁
 sudo bash linux/low-power-deploy.sh    # 9. 低功耗全家桶
 ```
 
-## 用 GitHub CLI 维护 / 再部署（全程命令行）
+#### 用 GitHub CLI 维护 / 再部署（全程命令行）
 
 `gh` 首次认证一次后，凭据由它自己安全保存在本机；之后建仓、推送、克隆、删除全部在终端完成，**不再需要打开网页**。
 
@@ -68,17 +70,104 @@ gh repo list; gh repo view; gh repo delete <owner>/<name>
 
 > 安全：认证凭据只存在本机 `%APPDATA%\GitHub CLI\hosts.yml`，git 推送走 SSH 公钥认证。**任何密钥、token、私钥都不得进入仓库**；本仓库内所有敏感字段均为占位符，提交作者使用 GitHub 的 noreply 邮箱。
 
-## 安全须知
+#### 安全须知
 
 - 本仓库**不含任何密钥、密码、个人 IP、真实主机名**；所有敏感字段均为占位符（`<username>`、`192.168.1.x` 等），部署时按脚本头部注释替换。
 - 所有磁盘操作脚本（`repair-sd-card.ps1`、`make-boot-media.ps1`）都带**目标盘二次确认**（盘号 + 容量 + 接口类型），执行前请核对输出，选错盘会清数据。
 - TPM2 绑定前请**务必备份 LUKS passphrase 到安全的地方**——原口令槽位保留作为唯一应急手段。
 
-## 适用 / 不适用
+#### 适用 / 不适用
 
 - ✅ 适用：Intel 6~9 代笔记本、双显卡（核显+独显）、TPM 2.0、UEFI 启动、装 Ubuntu Server 22.04/24.04 LTS 做无头服务器
 - ⚠️ 部分 TPM 2.0 老固件只有 sha1 PCR 库（本项目已处理该坑，见 docs/07）
 - ❌ 不适用：需要外接 HDMI 独显输出的场景（低功耗部署会摘除独显）；纯 BIOS/Legacy 引导的老机器（启动盘仅支持 UEFI）
+
+<p align="center">
+  <a href="#简体中文">简体中文</a> · <a href="#english">English</a>
+</p>
+
+---
+
+## English
+
+### Ubuntu Headless Server Playbook
+
+Starting from a single SD card, this playbook turns an old laptop (Intel 7th-gen quad-core + NVIDIA discrete GPU + TPM 2.0) into a **low-power headless Ubuntu server** — a complete, end-to-end migration guide with one-click deployment scripts.
+
+Measured result: **~3 W idle at the wall**, zero-input boot (TPM auto-unlock), passwordless SSH, fan at standstill under light load, and a clean, instant power-off.
+
+#### Full pipeline
+
+| Stage | What | Doc | Script |
+|---|---|---|---|
+| 1 | SD card repair (previously used as a boot disk, showed only ~500 MB) | [docs/01](docs/01-sd-card-repair.md) | `windows/repair-sd-card.ps1` |
+| 2 | Download Ubuntu Server 24.04 LTS from China mirrors | [docs/02](docs/02-download-iso.md) | `windows/download-iso.ps1` |
+| 3 | Build UEFI boot media (zero third-party tools) | [docs/03](docs/03-boot-media.md) | `windows/make-boot-media.ps1` |
+| 4 | Install Ubuntu Server (BIOS settings + full installer walkthrough) | [docs/04](docs/04-install-ubuntu.md) | — |
+| 5 | Post-install (switch to CN mirrors / upgrade / extend LVM) | [docs/05](docs/05-post-install.md) | `linux/post-install.sh` |
+| 6 | Passwordless SSH (Windows side, dual-IP auto fallback) | [docs/06](docs/06-ssh-setup.md) | — |
+| 7 | TPM2 auto-unlock for LUKS full-disk encryption | [docs/07](docs/07-tpm2-auto-unlock.md) | `linux/enroll-tpm2.sh` |
+| 8 | Networking (wired + Wi-Fi redundancy) | [docs/08](docs/08-network-wifi.md) | `linux/config/60-wifi.yaml.example` |
+| 9 | Low-power tuning (every detail behind the 3 W idle) | [docs/09](docs/09-low-power.md) | `linux/low-power-deploy.sh` |
+| 10 | Pitfalls and troubleshooting | [docs/10](docs/10-troubleshooting.md) | — |
+
+#### Quick start
+
+```bash
+git clone <this-repo>
+cd ubuntu-headless-server-playbook
+
+# On Windows (elevated PowerShell), run in order:
+pwsh windows/repair-sd-card.ps1 -DiskNumber 3        # 1. repair the SD card
+pwsh windows/download-iso.ps1 -OutDir "D:\Apps\ubuntu-iso"   # 2. download ISO (TUNA mirror)
+pwsh windows/make-boot-media.ps1 -DiskNumber 3 -IsoPath "D:\Apps\ubuntu-iso\ubuntu-24.04.5-live-server-amd64.iso"  # 3. build boot media
+
+# Then boot the target machine with the media and install (docs/04). On the server afterwards:
+sudo bash linux/post-install.sh        # 5. mirrors / upgrade / LVM extend
+sudo bash linux/enroll-tpm2.sh         # 7. TPM auto-unlock
+sudo bash linux/low-power-deploy.sh    # 9. low-power bundle
+```
+
+#### Maintaining and redeploying with GitHub CLI (all from the terminal)
+
+After a single `gh` authentication, credentials are stored securely on your own machine; creating repos, pushing, cloning and deleting all happen in the terminal — **no browser required**.
+
+```powershell
+# First time on a new machine (once only): complete the one-time authorization
+gh auth login --git-protocol ssh --web
+
+# Create a repo and push the current directory in one shot
+gh repo create <name> --public --source=. --remote=origin --push
+
+# Day-to-day updates
+git add -A; git commit -m "update"; git push
+
+# Migrate to a new machine: pull the whole playbook and scripts back
+gh repo clone <owner>/<name>
+
+# Other common commands (still no browser)
+gh repo list; gh repo view; gh repo delete <owner>/<name>
+```
+
+> Security: credentials live only in `%APPDATA%\GitHub CLI\hosts.yml` on the local machine, and git push uses SSH key authentication. **No key, token or private key may ever enter the repository**; every sensitive field in this repo is a placeholder, and commits use GitHub's noreply address.
+
+#### Security notes
+
+- This repository contains **no keys, passwords, personal IPs or real hostnames**; all sensitive fields are placeholders (`<username>`, `192.168.1.x`, etc.). Replace them as instructed in each script header before deploying.
+- Every disk-modifying script (`repair-sd-card.ps1`, `make-boot-media.ps1`) performs a **second confirmation on the target disk** (disk number + capacity + bus type). Verify the output before proceeding — picking the wrong disk wipes data.
+- **Back up your LUKS passphrase somewhere safe before enrolling TPM2** — the original passphrase slot is kept as the only recovery method.
+
+#### Suitable / not suitable
+
+- ✅ Suitable: Intel 6th–9th gen laptops, dual GPU (integrated + discrete), TPM 2.0, UEFI boot, running Ubuntu Server 22.04/24.04 LTS as a headless server
+- ⚠️ Some older TPM 2.0 firmware only exposes the sha1 PCR bank (this project already handles that pitfall — see docs/07)
+- ❌ Not suitable: setups that need HDMI output from the discrete GPU (the low-power deployment removes the dGPU); pure BIOS/Legacy machines (the boot media is UEFI-only)
+
+<p align="center">
+  <a href="#简体中文">简体中文</a> · <a href="#english">English</a>
+</p>
+
+---
 
 ## License
 
