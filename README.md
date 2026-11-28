@@ -41,6 +41,29 @@ sudo bash linux/enroll-tpm2.sh         # 7. TPM 自动解锁
 sudo bash linux/low-power-deploy.sh    # 9. 低功耗全家桶
 ```
 
+## 用 GitHub CLI 维护 / 再部署（全程命令行）
+
+`gh` 首次认证一次后，凭据由它自己安全保存在本机；之后建仓、推送、克隆、删除全部在终端完成，**不再需要打开网页**。
+
+```powershell
+# 换机后首次（仅一次）：按提示完成一次性授权
+gh auth login --git-protocol ssh --web
+
+# 新建仓库并一次性推送当前目录
+gh repo create <name> --public --source=. --remote=origin --push
+
+# 日常更新
+git add -A; git commit -m "update"; git push
+
+# 换机迁移：一条命令拉回全套手册与脚本
+gh repo clone <owner>/<name>
+
+# 其他常用（都不用网页）
+gh repo list; gh repo view; gh repo delete <owner>/<name>
+```
+
+> 安全：认证凭据只存在本机 `%APPDATA%\GitHub CLI\hosts.yml`，git 推送走 SSH 公钥认证。**任何密钥、token、私钥都不得进入仓库**；本仓库内所有敏感字段均为占位符，提交作者使用 GitHub 的 noreply 邮箱。
+
 ## 安全须知
 
 - 本仓库**不含任何密钥、密码、个人 IP、真实主机名**；所有敏感字段均为占位符（`<username>`、`192.168.1.x` 等），部署时按脚本头部注释替换。
